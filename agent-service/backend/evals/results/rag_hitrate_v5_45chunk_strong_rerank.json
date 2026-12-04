@@ -1,0 +1,913 @@
+{
+  "index_version": "agent-idx-a9f7132d5fdf",
+  "chunk_count": 45,
+  "embedding": "openai_compatible_embedding:Qwen/Qwen3-Embedding-4B",
+  "summaries": [
+    {
+      "batch": "A-原20题",
+      "total": 20,
+      "before_hit1": "15/20",
+      "before_hit4": "20/20",
+      "after_hit1": "16/20",
+      "after_hit4": "20/20",
+      "rerank_hit1": "18/20",
+      "rerank_hit4": "20/20",
+      "before_rate1": "75%",
+      "after_rate1": "80%",
+      "rerank_rate1": "90%",
+      "before_rate4": "100%",
+      "after_rate4": "100%",
+      "rerank_rate4": "100%",
+      "rows": [
+        {
+          "question": "我刚付了款但商家还没开始做，这单能退吗？",
+          "intent": "refund_request",
+          "expected": "refund_before_shipping",
+          "before_top4": [
+            "refund_before_shipping",
+            "refund_partial_order",
+            "refund_while_shipping",
+            "order_change_rule"
+          ],
+          "after_top4": [
+            "refund_before_shipping",
+            "refund_partial_order",
+            "refund_while_shipping",
+            "return_after_delivery"
+          ],
+          "rerank_top4": [
+            "refund_before_shipping",
+            "return_after_delivery",
+            "refund_while_shipping",
+            "refund_address_change"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "骑手还没来取餐，我不想要了，怎么退钱？",
+          "intent": "refund_request",
+          "expected": "refund_before_shipping",
+          "before_top4": [
+            "refund_before_shipping",
+            "refund_while_shipping",
+            "refund_address_change",
+            "refund_partial_order"
+          ],
+          "after_top4": [
+            "refund_before_shipping",
+            "refund_while_shipping",
+            "refund_address_change",
+            "refund_partial_order"
+          ],
+          "rerank_top4": [
+            "refund_before_shipping",
+            "refund_while_shipping",
+            "return_after_delivery",
+            "overtime_compensation_process"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "订单还没出餐，帮我申请退款",
+          "intent": "refund_request",
+          "expected": "refund_before_shipping",
+          "before_top4": [
+            "refund_before_shipping",
+            "refund_partial_order",
+            "refund_while_shipping",
+            "return_after_delivery"
+          ],
+          "after_top4": [
+            "refund_before_shipping",
+            "refund_partial_order",
+            "refund_while_shipping",
+            "return_after_delivery"
+          ],
+          "rerank_top4": [
+            "refund_before_shipping",
+            "return_after_delivery",
+            "refund_partial_order",
+            "overtime_compensation_process"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "外卖还没做好，取消订单退钱可以吗",
+          "intent": "refund_request",
+          "expected": "refund_before_shipping",
+          "before_top4": [
+            "refund_before_shipping",
+            "refund_while_shipping",
+            "return_after_delivery",
+            "refund_partial_order"
+          ],
+          "after_top4": [
+            "refund_before_shipping",
+            "refund_while_shipping",
+            "return_after_delivery",
+            "refund_partial_order"
+          ],
+          "rerank_top4": [
+            "refund_before_shipping",
+            "return_after_delivery",
+            "refund_while_shipping",
+            "refund_partial_order"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "点完外卖多久能开电子发票？",
+          "intent": "faq_query",
+          "expected": "invoice_issue",
+          "before_top4": [
+            "invoice_issue",
+            "refund_before_shipping",
+            "late_delivery_compensation",
+            "return_after_delivery"
+          ],
+          "after_top4": [
+            "invoice_issue",
+            "invoice_title_update",
+            "invoice_type_rule",
+            "invoice_einvoice_check"
+          ],
+          "rerank_top4": [
+            "invoice_issue",
+            "invoice_type_rule",
+            "invoice_reissue_rule",
+            "invoice_title_update"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "发票在哪里下载？",
+          "intent": "faq_query",
+          "expected": "invoice_issue",
+          "before_top4": [
+            "invoice_einvoice_check",
+            "invoice_title_update",
+            "invoice_issue",
+            "invoice_type_rule"
+          ],
+          "after_top4": [
+            "invoice_einvoice_check",
+            "invoice_title_update",
+            "invoice_issue",
+            "invoice_reissue_rule"
+          ],
+          "rerank_top4": [
+            "invoice_issue",
+            "invoice_reissue_rule",
+            "invoice_einvoice_check",
+            "invoice_title_update"
+          ],
+          "before_hit1": false,
+          "before_hit4": true,
+          "after_hit1": false,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "订单完成后多久可以拿到发票？",
+          "intent": "faq_query",
+          "expected": "invoice_issue",
+          "before_top4": [
+            "invoice_issue",
+            "invoice_title_update",
+            "late_delivery_compensation",
+            "invoice_type_rule"
+          ],
+          "after_top4": [
+            "invoice_issue",
+            "invoice_type_rule",
+            "invoice_title_update",
+            "invoice_reissue_rule"
+          ],
+          "rerank_top4": [
+            "invoice_issue",
+            "invoice_type_rule",
+            "invoice_reissue_rule",
+            "invoice_title_update"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "怎么查看和下载电子发票？",
+          "intent": "faq_query",
+          "expected": "invoice_issue",
+          "before_top4": [
+            "invoice_einvoice_check",
+            "invoice_issue",
+            "invoice_title_update",
+            "invoice_type_rule"
+          ],
+          "after_top4": [
+            "invoice_issue",
+            "invoice_einvoice_check",
+            "invoice_title_update",
+            "invoice_type_rule"
+          ],
+          "rerank_top4": [
+            "invoice_issue",
+            "invoice_einvoice_check",
+            "invoice_title_update",
+            "invoice_type_rule"
+          ],
+          "before_hit1": false,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "电子发票抬头填错了，开具前还能修改吗？",
+          "intent": "faq_query",
+          "expected": "invoice_title_update",
+          "before_top4": [
+            "invoice_title_update",
+            "invoice_reissue_rule",
+            "invoice_title_switch",
+            "invoice_reissue_rule"
+          ],
+          "after_top4": [
+            "invoice_title_update",
+            "invoice_title_switch",
+            "invoice_reissue_rule",
+            "invoice_type_rule"
+          ],
+          "rerank_top4": [
+            "invoice_title_update",
+            "invoice_reissue_rule",
+            "invoice_title_switch",
+            "invoice_title_content"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "发票已经开出来了，抬头写错了怎么办？",
+          "intent": "faq_query",
+          "expected": "invoice_title_update",
+          "before_top4": [
+            "invoice_title_update",
+            "invoice_reissue_rule",
+            "invoice_title_switch",
+            "invoice_reissue_rule"
+          ],
+          "after_top4": [
+            "invoice_title_update",
+            "invoice_title_switch",
+            "invoice_reissue_rule",
+            "invoice_title_content"
+          ],
+          "rerank_top4": [
+            "invoice_title_update",
+            "invoice_reissue_rule",
+            "invoice_title_switch",
+            "invoice_title_content"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "开票之前能改发票抬头吗？",
+          "intent": "faq_query",
+          "expected": "invoice_title_update",
+          "before_top4": [
+            "invoice_title_update",
+            "invoice_title_switch",
+            "invoice_reissue_rule",
+            "invoice_title_content"
+          ],
+          "after_top4": [
+            "invoice_title_update",
+            "invoice_title_switch",
+            "invoice_reissue_rule",
+            "invoice_type_rule"
+          ],
+          "rerank_top4": [
+            "invoice_title_update",
+            "invoice_title_switch",
+            "invoice_reissue_rule",
+            "invoice_title_content"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "发票信息填错了想改一下抬头",
+          "intent": "faq_query",
+          "expected": "invoice_title_update",
+          "before_top4": [
+            "invoice_title_update",
+            "invoice_title_switch",
+            "invoice_title_content",
+            "invoice_reissue_rule"
+          ],
+          "after_top4": [
+            "invoice_title_update",
+            "invoice_title_switch",
+            "invoice_title_content",
+            "invoice_reissue_rule"
+          ],
+          "rerank_top4": [
+            "invoice_title_update",
+            "invoice_reissue_rule",
+            "invoice_title_switch",
+            "invoice_title_content"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "618 大促外卖满减和金卡会员券能不能叠加？",
+          "intent": "promotion_query",
+          "expected": "promotion_618_stack_rule",
+          "before_top4": [
+            "promotion_618_stack_rule",
+            "promotion_nonstack_rule",
+            "member_coupon_gold_rule",
+            "student_discount_rule"
+          ],
+          "after_top4": [
+            "promotion_618_stack_rule",
+            "promotion_nonstack_rule",
+            "member_coupon_gold_rule",
+            "coupon_validity_rule"
+          ],
+          "rerank_top4": [
+            "promotion_618_stack_rule",
+            "promotion_nonstack_rule",
+            "member_coupon_gold_rule",
+            "member_level_benefits"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "满 40 减 8 可以和会员券一起用吗？",
+          "intent": "promotion_query",
+          "expected": "promotion_618_stack_rule",
+          "before_top4": [
+            "promotion_618_stack_rule",
+            "promotion_nonstack_rule",
+            "member_coupon_gold_rule",
+            "coupon_validity_rule"
+          ],
+          "after_top4": [
+            "promotion_618_stack_rule",
+            "promotion_nonstack_rule",
+            "member_coupon_gold_rule",
+            "coupon_validity_rule"
+          ],
+          "rerank_top4": [
+            "promotion_618_stack_rule",
+            "promotion_nonstack_rule",
+            "member_coupon_gold_rule",
+            "coupon_validity_rule"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "大促的满减券能重复叠加使用吗？",
+          "intent": "promotion_query",
+          "expected": "promotion_618_stack_rule",
+          "before_top4": [
+            "promotion_nonstack_rule",
+            "promotion_618_stack_rule",
+            "member_coupon_gold_rule",
+            "red_envelope_rule"
+          ],
+          "after_top4": [
+            "promotion_nonstack_rule",
+            "promotion_618_stack_rule",
+            "member_coupon_gold_rule",
+            "member_points_rule"
+          ],
+          "rerank_top4": [
+            "promotion_618_stack_rule",
+            "promotion_nonstack_rule",
+            "coupon_validity_rule",
+            "member_points_rule"
+          ],
+          "before_hit1": false,
+          "before_hit4": true,
+          "after_hit1": false,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "618 活动期间满减和其他优惠可以叠券吗",
+          "intent": "promotion_query",
+          "expected": "promotion_618_stack_rule",
+          "before_top4": [
+            "promotion_nonstack_rule",
+            "promotion_618_stack_rule",
+            "red_envelope_rule",
+            "member_coupon_gold_rule"
+          ],
+          "after_top4": [
+            "promotion_nonstack_rule",
+            "promotion_618_stack_rule",
+            "member_coupon_gold_rule",
+            "coupon_validity_rule"
+          ],
+          "rerank_top4": [
+            "promotion_618_stack_rule",
+            "promotion_nonstack_rule",
+            "member_points_rule",
+            "coupon_validity_rule"
+          ],
+          "before_hit1": false,
+          "before_hit4": true,
+          "after_hit1": false,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "金卡会员怎么领平台会员券？",
+          "intent": "promotion_query",
+          "expected": "member_coupon_gold_rule",
+          "before_top4": [
+            "member_coupon_gold_rule",
+            "coupon_validity_rule",
+            "new_user_gift_rule",
+            "member_level_benefits"
+          ],
+          "after_top4": [
+            "member_coupon_gold_rule",
+            "member_level_benefits",
+            "coupon_validity_rule",
+            "new_user_gift_rule"
+          ],
+          "rerank_top4": [
+            "member_coupon_gold_rule",
+            "member_level_benefits",
+            "new_user_gift_rule",
+            "coupon_validity_rule"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "会员券过期了还能用吗？",
+          "intent": "promotion_query",
+          "expected": "member_coupon_gold_rule",
+          "before_top4": [
+            "coupon_validity_rule",
+            "member_coupon_gold_rule",
+            "dine_in_rule",
+            "group_purchase_verify"
+          ],
+          "after_top4": [
+            "coupon_validity_rule",
+            "member_coupon_gold_rule",
+            "promotion_618_stack_rule",
+            "member_level_benefits"
+          ],
+          "rerank_top4": [
+            "coupon_validity_rule",
+            "member_coupon_gold_rule",
+            "new_user_gift_rule",
+            "student_discount_rule"
+          ],
+          "before_hit1": false,
+          "before_hit4": true,
+          "after_hit1": false,
+          "after_hit4": true,
+          "rerank_hit1": false,
+          "rerank_hit4": true
+        },
+        {
+          "question": "会员券能转让给别人吗？",
+          "intent": "promotion_query",
+          "expected": "member_coupon_gold_rule",
+          "before_top4": [
+            "member_coupon_gold_rule",
+            "coupon_validity_rule",
+            "new_user_gift_rule",
+            "refund_partial_order"
+          ],
+          "after_top4": [
+            "member_coupon_gold_rule",
+            "coupon_validity_rule",
+            "new_user_gift_rule",
+            "promotion_618_stack_rule"
+          ],
+          "rerank_top4": [
+            "member_coupon_gold_rule",
+            "coupon_validity_rule",
+            "member_points_rule",
+            "promotion_618_stack_rule"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "优惠券的使用有什么限制？",
+          "intent": "promotion_query",
+          "expected": "member_coupon_gold_rule",
+          "before_top4": [
+            "member_coupon_gold_rule",
+            "promotion_nonstack_rule",
+            "coupon_validity_rule",
+            "promotion_618_stack_rule"
+          ],
+          "after_top4": [
+            "member_coupon_gold_rule",
+            "promotion_nonstack_rule",
+            "coupon_validity_rule",
+            "promotion_618_stack_rule"
+          ],
+          "rerank_top4": [
+            "coupon_validity_rule",
+            "member_coupon_gold_rule",
+            "promotion_nonstack_rule",
+            "student_discount_rule"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": false,
+          "rerank_hit4": true
+        }
+      ]
+    },
+    {
+      "batch": "B-区分度10题",
+      "total": 10,
+      "before_hit1": "6/10",
+      "before_hit4": "10/10",
+      "after_hit1": "8/10",
+      "after_hit4": "10/10",
+      "rerank_hit1": "10/10",
+      "rerank_hit4": "10/10",
+      "before_rate1": "60%",
+      "after_rate1": "80%",
+      "rerank_rate1": "100%",
+      "before_rate4": "100%",
+      "after_rate4": "100%",
+      "rerank_rate4": "100%",
+      "rows": [
+        {
+          "question": "用支付宝付的钱，退款会退回哪里？多久到账？",
+          "intent": "refund_request",
+          "expected": "refund_arrival_time",
+          "before_top4": [
+            "refund_arrival_time",
+            "red_envelope_rule",
+            "refund_partial_order",
+            "payment_methods"
+          ],
+          "after_top4": [
+            "refund_arrival_time",
+            "refund_partial_order",
+            "refund_before_shipping",
+            "refund_while_shipping"
+          ],
+          "rerank_top4": [
+            "refund_arrival_time",
+            "refund_before_shipping",
+            "refund_coupon_rule",
+            "refund_partial_order"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "骑手正在送餐，我地址填错了还能退单吗？",
+          "intent": "refund_request",
+          "expected": "refund_while_shipping",
+          "before_top4": [
+            "refund_before_shipping",
+            "refund_while_shipping",
+            "refund_address_change",
+            "return_after_delivery"
+          ],
+          "after_top4": [
+            "refund_before_shipping",
+            "refund_while_shipping",
+            "refund_address_change",
+            "return_after_delivery"
+          ],
+          "rerank_top4": [
+            "refund_while_shipping",
+            "refund_address_change",
+            "refund_before_shipping",
+            "return_after_delivery"
+          ],
+          "before_hit1": false,
+          "before_hit4": true,
+          "after_hit1": false,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "外卖洒了，签收超过 7 天了还能申请退单吗？",
+          "intent": "return_request",
+          "expected": "return_after_delivery",
+          "before_top4": [
+            "return_after_delivery",
+            "refund_before_shipping",
+            "refund_while_shipping",
+            "late_delivery_compensation"
+          ],
+          "after_top4": [
+            "return_after_delivery",
+            "refund_before_shipping",
+            "refund_while_shipping",
+            "late_delivery_compensation"
+          ],
+          "rerank_top4": [
+            "return_after_delivery",
+            "refund_before_shipping",
+            "late_delivery_compensation",
+            "refund_while_shipping"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "优惠券退款之后还能不能再用？",
+          "intent": "refund_request",
+          "expected": "refund_coupon_rule",
+          "before_top4": [
+            "refund_coupon_rule",
+            "red_envelope_rule",
+            "refund_partial_order",
+            "member_coupon_gold_rule"
+          ],
+          "after_top4": [
+            "refund_coupon_rule",
+            "refund_partial_order",
+            "food_safety_complaint",
+            "refund_address_change"
+          ],
+          "rerank_top4": [
+            "refund_coupon_rule",
+            "refund_partial_order",
+            "refund_arrival_time",
+            "refund_before_shipping"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "增值税专用发票怎么开？",
+          "intent": "faq_query",
+          "expected": "invoice_type_rule",
+          "before_top4": [
+            "invoice_reissue_rule",
+            "invoice_type_rule",
+            "invoice_reissue_rule",
+            "invoice_title_update"
+          ],
+          "after_top4": [
+            "invoice_type_rule",
+            "invoice_reissue_rule",
+            "invoice_title_update",
+            "invoice_einvoice_check"
+          ],
+          "rerank_top4": [
+            "invoice_type_rule",
+            "invoice_title_update",
+            "invoice_reissue_rule",
+            "invoice_title_content"
+          ],
+          "before_hit1": false,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "发票抬头写公司名称需要提供什么信息？",
+          "intent": "faq_query",
+          "expected": "invoice_title_content",
+          "before_top4": [
+            "invoice_title_content",
+            "invoice_title_update",
+            "invoice_title_switch",
+            "invoice_reissue_rule"
+          ],
+          "after_top4": [
+            "invoice_title_content",
+            "invoice_title_update",
+            "invoice_title_switch",
+            "invoice_reissue_rule"
+          ],
+          "rerank_top4": [
+            "invoice_title_content",
+            "invoice_title_switch",
+            "invoice_title_update",
+            "invoice_reissue_rule"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "金卡和银卡会员的权益有什么区别？",
+          "intent": "promotion_query",
+          "expected": "member_level_benefits",
+          "before_top4": [
+            "member_coupon_gold_rule",
+            "member_level_benefits",
+            "new_user_gift_rule",
+            "vip_growth_rule"
+          ],
+          "after_top4": [
+            "member_coupon_gold_rule",
+            "member_level_benefits",
+            "new_user_gift_rule",
+            "student_discount_rule"
+          ],
+          "rerank_top4": [
+            "member_level_benefits",
+            "member_coupon_gold_rule",
+            "new_user_gift_rule",
+            "student_discount_rule"
+          ],
+          "before_hit1": false,
+          "before_hit4": true,
+          "after_hit1": false,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "消费积分什么时候会清零？",
+          "intent": "promotion_query",
+          "expected": "member_points_rule",
+          "before_top4": [
+            "member_points_rule",
+            "privacy_account_rule",
+            "vip_growth_rule",
+            "new_user_gift_rule"
+          ],
+          "after_top4": [
+            "member_points_rule",
+            "new_user_gift_rule",
+            "member_level_benefits",
+            "student_discount_rule"
+          ],
+          "rerank_top4": [
+            "member_points_rule",
+            "member_level_benefits",
+            "member_coupon_gold_rule",
+            "student_discount_rule"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "配送费是怎么计算的？",
+          "intent": "product_query",
+          "expected": "delivery_fee_rule",
+          "before_top4": [
+            "delivery_fee_rule",
+            "delivery_range_rule",
+            "refund_address_change",
+            "late_delivery_compensation"
+          ],
+          "after_top4": [
+            "delivery_fee_rule",
+            "delivery_range_rule",
+            "refund_address_change",
+            "promotion_nonstack_rule"
+          ],
+          "rerank_top4": [
+            "delivery_fee_rule",
+            "refund_address_change",
+            "delivery_range_rule",
+            "promotion_nonstack_rule"
+          ],
+          "before_hit1": true,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        },
+        {
+          "question": "到店用餐可以自带酒水吗？",
+          "intent": "product_query",
+          "expected": "dine_in_rule",
+          "before_top4": [
+            "tableware_rule",
+            "delivery_range_rule",
+            "dine_in_rule",
+            "return_after_delivery"
+          ],
+          "after_top4": [
+            "dine_in_rule",
+            "return_after_delivery",
+            "tableware_rule",
+            "delivery_range_rule"
+          ],
+          "rerank_top4": [
+            "dine_in_rule",
+            "return_after_delivery",
+            "tableware_rule",
+            "refund_before_shipping"
+          ],
+          "before_hit1": false,
+          "before_hit4": true,
+          "after_hit1": true,
+          "after_hit4": true,
+          "rerank_hit1": true,
+          "rerank_hit4": true
+        }
+      ]
+    }
+  ]
+}

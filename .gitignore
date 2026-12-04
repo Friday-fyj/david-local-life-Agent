@@ -1,0 +1,22 @@
+# 密钥与本地配置（严禁提交）
+.env
+*.env.local
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.workflow_checkpoints/
+
+# 运行产物
+logs/
+*.log
+*.pid
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
