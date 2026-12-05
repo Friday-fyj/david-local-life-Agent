@@ -188,6 +188,7 @@ def update_memory(
 
 
 def _compress_history(history: list[HistoryMessage], order_id: str | None) -> tuple[list[HistoryMessage], list[HistoryMessage]]:
+    """按「最近窗口 + 订单相关性」挑选历史消息，并控制在 token 预算内；返回（保留, 丢弃）。"""
     recent_start = max(0, len(history) - RECENT_WINDOW_SIZE)
     selected_indexes = set(range(recent_start, len(history)))
     if order_id:

@@ -91,6 +91,7 @@ def rerank(query: str, documents: list[str]) -> list[float]:
 
 
 def run_batch(index, batch, label):
+    """跑完一批问题的三条检索路线（纯向量/完整管线/rerank 精排），统计 hit@1 与 hit@4 并返回逐题明细。"""
     rows = []
     b1 = b4 = a1 = a4 = c1 = c4 = 0
     for question, intent, expected in batch:
@@ -142,6 +143,7 @@ def run_batch(index, batch, label):
 
 
 def main():
+    """构建实验索引，依次运行 A/B 两批问题的检索命中率对比，并把汇总结果写入 JSON 文件。"""
     index, _ = hr.get_knowledge_index()
     print(f"index_version={index.version} docs={len(hr.KNOWLEDGE_FILES)} chunks={len(index.documents)} "
           f"embedding={index.embedding_mode}")

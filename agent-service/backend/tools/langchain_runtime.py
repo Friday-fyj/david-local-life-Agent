@@ -21,15 +21,21 @@ from tools.tool_runtime import get_order_detail, get_order_logistics, get_refund
 
 
 class OrderIdInput(BaseModel):
+    """订单类只读工具的入参 schema，约束模型必须提供受控来源的订单号。"""
+
     order_id: str = Field(..., description="大卫本地生活订单号，必须来自用户输入或受控上下文")
 
 
 class ProductQueryInput(BaseModel):
+    """search_products 工具的入参 schema，约束模型必须提供餐品关键词。"""
+
     keyword: str = Field(..., description="用户明确提到的餐品关键词，例如香辣鸡腿堡")
 
 
 @dataclass
 class LangChainToolResult:
+    """一次工具 Agent 执行的公开结果：捕获的工具调用、订单事实与可观察状态。"""
+
     executed: bool = False
     answer: str | None = None
     order: dict[str, Any] | None = None
@@ -44,9 +50,11 @@ class LangChainToolRunner:
     """让模型只在 RoutePlan 白名单内选择只读工具，高风险动作仍留给 Workflow。"""
 
     def __init__(self, manager: PromptManager = prompt_manager) -> None:
+        """注入 Prompt 管理器，便于测试时替换提示词来源。"""
         self.prompt_manager = manager
 
     def can_call_model(self) -> bool:
+        """检查当前运行环境是否能真实调用聊天模型。"""
         load_env_file()
         return os.getenv("AGENT_DISABLE_LLM") != "1" and not api_key_is_missing(
             os.getenv("AGENT_OPENAI_API_KEY")
@@ -267,6 +275,7 @@ class LangChainToolRunner:
         )
 
     def _create_chat_model(self) -> Any:
+        """创建温度为 0 的 ChatOpenAI，30 秒超时且不重试，保证工具选择稳定。"""
         from langchain_openai import ChatOpenAI
 
         return ChatOpenAI(
@@ -280,10 +289,12 @@ class LangChainToolRunner:
 
     @staticmethod
     def _model_label(model: Any) -> str:
+        """取模型名作为标签，缺失时退回类名，供 Trace 与状态展示。"""
         return str(getattr(model, "model_name", None) or getattr(model, "model", None) or model.__class__.__name__)
 
     @staticmethod
     def _skipped_state(reason: str, required_tools: list[str]) -> dict[str, Any]:
+        """构造跳过工具 Agent 时的可观察状态：记录跳过原因并标记已回退。"""
         return {
             "create_agent": False,
             "skip_reason": reason,

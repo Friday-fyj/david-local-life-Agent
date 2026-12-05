@@ -26,5 +26,6 @@ def inspect_source(source: str, content: str) -> dict[str, Any]:
 
 
 def inspect_sources(items: list[tuple[str, str]]) -> tuple[list[str], list[dict[str, Any]]]:
+    """批量检查多个来源，返回清洗后的内容列表与逐项安全报告。"""
     reports = [inspect_source(source, content) for source, content in items]
     return [str(report["sanitized_content"]) for report in reports], reports

@@ -52,6 +52,7 @@ class CustomerServiceAgent:
     """综合客服 Agent 编排层：串联各能力模块，服务大促场景的综合验证。"""
 
     def __init__(self) -> None:
+        """初始化路由规划、最终回答和 LangChain 工具执行三个模型客户端。"""
         self.route_model_client = RouteModelClient()
         self.answer_model_client = FinalAnswerModelClient()
         self.langchain_tool_runner = LangChainToolRunner()

@@ -31,6 +31,7 @@ class PromptManager:
     """管理稳定规则片段；RAG、Tool 和 Runtime Context 仍由各自模块提供事实。"""
 
     def __init__(self, prompts_dir: Path = PROMPTS_DIR) -> None:
+        """加载片段注册表并固定 Prompt 目录，所有片段读取都限制在该目录内。"""
         self.prompts_dir = prompts_dir.resolve()
         self._registry = self._load_registry()
 
@@ -75,6 +76,7 @@ class PromptManager:
         ]
 
     def _load_registry(self) -> list[PromptFragment]:
+        """从 prompt_registry.yml 读取片段清单，缺失字段回退到安全默认值。"""
         payload = yaml.safe_load((self.prompts_dir / "prompt_registry.yml").read_text(encoding="utf-8")) or {}
         return [
             PromptFragment(
@@ -91,6 +93,7 @@ class PromptManager:
 
     @staticmethod
     def _matches(load: str, signals: dict[str, Any]) -> bool:
+        """按注册的 load 条件（执行阶段/业务工具/RAG/高风险售后）判断片段是否命中当前信号。"""
         if load == "always":
             return True
         if load == "when_route":

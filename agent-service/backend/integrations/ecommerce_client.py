@@ -87,6 +87,7 @@ def offline_seed_mirror_enabled() -> bool:
 
 
 def _with_fact_source(value: dict[str, Any], source: str) -> dict[str, Any]:
+    """给业务事实打上来源标记（business_api 或 offline_seed_mirror），便于审计追溯。"""
     return {**value, "_fact_source": source}
 
 def delegated_service_headers(current_user_id: str | None) -> dict[str, str]:

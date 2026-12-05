@@ -53,6 +53,7 @@ TOP_K = 4
 
 
 def main() -> None:
+    """在生产知识库索引上对比纯向量与完整检索管线的 hit@1/hit@4，结果落盘到 results 目录。"""
     index, _ = get_knowledge_index()
     print(f"index_version={index.version} chunks={len(index.documents)} embedding={index.embedding_mode}")
 

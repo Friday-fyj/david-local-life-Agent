@@ -31,6 +31,7 @@ class RouteModelClient:
     """用真实大模型判断本轮应该进入哪条受控路径。"""
 
     def __init__(self, manager: PromptManager = prompt_manager) -> None:
+        """注入 Prompt 管理器，便于测试时替换提示词来源。"""
         self.prompt_manager = manager
 
     def can_call_model(self) -> bool:
@@ -110,6 +111,7 @@ class RouteModelClient:
 
     @staticmethod
     def _extract_json_object(content: str) -> dict[str, Any] | None:
+        """从模型输出解析首个 JSON 对象，容忍前后夹杂的非 JSON 文本。"""
         text = content.strip()
         try:
             payload = json.loads(text)
@@ -126,6 +128,7 @@ class RouteModelClient:
 
     @classmethod
     def _extract_candidate(cls, content: str) -> RoutePlanCandidate | None:
+        """把模型输出校验成 RoutePlanCandidate；校验失败返回 None 走确定性回退。"""
         payload = cls._extract_json_object(content)
         if payload is None:
             return None
@@ -146,11 +149,13 @@ class RouteModelClient:
 
     @staticmethod
     def _chat_model_class() -> Any:
+        """延迟导入 ChatOpenAI，避免未安装 langchain-openai 时模块加载失败。"""
         from langchain_openai import ChatOpenAI
 
         return ChatOpenAI
 
     def _create_chat_model(self, *, temperature: float) -> Any:
+        """创建低温度 ChatOpenAI，30 秒超时且不重试，保证路由输出确定。"""
         load_env_file()
         chat_model_class = self._chat_model_class()
         return chat_model_class(

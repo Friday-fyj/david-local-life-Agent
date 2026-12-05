@@ -16,6 +16,7 @@ class HookManager:
         self.touched_tools: list[str] = []
 
     def pre_tool_call(self, tool_name: str, arguments: dict[str, Any], runtime_user_id: str) -> None:
+        """工具调用前校验必填参数与可信 Runtime Context 身份，并记录 TOOL_RUNTIME_GUARD 治理事件。"""
         required_argument = {
             "get_order_detail": "order_id",
             "get_order_logistics": "order_id",
@@ -47,6 +48,7 @@ class HookManager:
         )
 
     def post_tool_call(self, call: ToolCallTrace) -> None:
+        """工具结束后把结果转为受控 Observation；状态为 error 时额外登记 on_error 降级事件。"""
         log_tool_finished(call.tool_name, call)
         log_runtime_event(
             "TOOL_OBSERVATION_GOVERNED",
@@ -83,6 +85,7 @@ class HookManager:
             )
 
     def on_completion(self, *, risk_level: str, next_action: str, degraded: bool) -> dict[str, Any]:
+        """会话收尾时汇总 Hook 治理结果，返回 hook 数、触达工具、脱敏与降级计数等统计。"""
         event = {
             "hook_type": "on_completion",
             "target_name": "chat_request",

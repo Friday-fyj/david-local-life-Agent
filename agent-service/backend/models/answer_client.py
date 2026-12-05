@@ -39,6 +39,7 @@ class FinalAnswerModelClient:
     """只负责把受控上下文交给真实模型生成客服话术。"""
 
     def __init__(self, manager: PromptManager = prompt_manager) -> None:
+        """注入 Prompt 管理器，便于测试时替换提示词来源。"""
         self.prompt_manager = manager
 
     def can_call_model(self) -> bool:
@@ -155,6 +156,7 @@ class FinalAnswerModelClient:
 
     @staticmethod
     def _public_workflow(workflow: dict[str, Any] | None) -> dict[str, Any] | None:
+        """只保留 workflow 的公开字段给模型，隐藏内部节点与实现细节。"""
         if workflow is None:
             return None
         return {
@@ -168,11 +170,13 @@ class FinalAnswerModelClient:
 
     @staticmethod
     def _chat_model_class() -> Any:
+        """延迟导入 ChatOpenAI，避免未安装 langchain-openai 时模块加载失败。"""
         from langchain_openai import ChatOpenAI
 
         return ChatOpenAI
 
     def _create_chat_model(self, *, temperature: float, enable_thinking: bool = False) -> Any:
+        """按配置创建 ChatOpenAI；硅基流动渠道额外注入思维链开关与预算参数。"""
         load_env_file()
         chat_model_class = self._chat_model_class()
         extra_body = None
@@ -211,6 +215,7 @@ class FinalAnswerModelClient:
         temperature: float,
         enable_thinking: bool,
     ) -> ModelInvocationResult:
+        """用 OpenAI 兼容 API 直连调用模型（60 秒超时、不重试），并带回可选推理内容。"""
         from openai import OpenAI
 
         extra_body = None
@@ -239,6 +244,7 @@ class FinalAnswerModelClient:
 
     @staticmethod
     def _response_reasoning_content(response: Any) -> str | None:
+        """从多种响应字段提取 reasoning_content，兼容不同厂商的返回命名。"""
         additional_kwargs = getattr(response, "additional_kwargs", {}) or {}
         response_metadata = getattr(response, "response_metadata", {}) or {}
         model_extra = getattr(response, "model_extra", {}) or {}
@@ -260,6 +266,7 @@ class FinalAnswerModelClient:
 
     @staticmethod
     def _content_to_text(content: Any) -> str:
+        """把字符串或分段 content 统一转成纯文本，兼容多模态消息结构。"""
         if isinstance(content, str):
             return content
         if isinstance(content, list):

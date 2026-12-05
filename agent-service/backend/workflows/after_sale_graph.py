@@ -21,6 +21,8 @@ def fixed_today() -> date:
 
 
 class RefundApprovalState(TypedDict, total=False):
+    """未出餐退单 StateGraph 的共享状态：携带请求、订单事实、引用和节点执行轨迹。"""
+
     request: ChatRequest
     order: dict[str, Any] | None
     order_id: str | None
@@ -37,6 +39,7 @@ class RefundApprovalGraph:
     graph_name = "refund_approval_graph"
 
     def __init__(self) -> None:
+        """按固定顺序装配三个节点：校验订单事实 → 挂政策依据 → 暂停等人工审批。"""
         graph = StateGraph(RefundApprovalState)
         graph.add_node("validate_order_fact", self._validate_order_fact)
         graph.add_node("attach_refund_policy", self._attach_refund_policy)
@@ -86,9 +89,11 @@ class RefundApprovalGraph:
 
     @staticmethod
     def _append_node(state: RefundApprovalState, node: str) -> list[str]:
+        """向 node_history 追加当前节点名，用于对外暴露图的执行轨迹。"""
         return [*state.get("node_history", []), node]
 
     def _validate_order_fact(self, state: RefundApprovalState) -> dict[str, Any]:
+        """状态机首节点：确认订单事实是否已核实；未核实只标记人工复核，不凭空补事实。"""
         log_runtime_event("WORKFLOW_NODE", "退单工作流已校验订单事实", highlight=True, node="validate_order_fact", verified=state.get("order") is not None)
         return {
             "order_fact_status": "verified" if state.get("order") is not None else "manual_review_required",
@@ -96,6 +101,7 @@ class RefundApprovalGraph:
         }
 
     def _attach_refund_policy(self, state: RefundApprovalState) -> dict[str, Any]:
+        """从引用元数据提取 policy_id，把退单话术绑定到可追溯的政策依据。"""
         policy_ids = [
             str((citation.metadata or {}).get("policy_id"))
             for citation in state.get("citations", [])
@@ -108,6 +114,7 @@ class RefundApprovalGraph:
         }
 
     def _pause_for_human_approval(self, state: RefundApprovalState) -> dict[str, Any]:
+        """末节点：生成 HITL checkpoint（冻结用户/订单/物流事实）并暂停等待人工审批，绝不自动执行退单。"""
         workflow = build_refund_workflow_checkpoint(
             request=state["request"],
             order=state.get("order"),
@@ -133,6 +140,8 @@ REFUND_APPROVAL_GRAPH = RefundApprovalGraph()
 
 
 class ReceivedReturnState(TypedDict, total=False):
+    """送达后退单 StateGraph 的共享状态：记录资格判定、签收天数与细分拒绝原因。"""
+
     order: dict[str, Any]
     order_id: str
     eligible: bool
@@ -151,6 +160,7 @@ class ReceivedReturnGraph:
     graph_name = "received_return_graph"
 
     def __init__(self) -> None:
+        """装配三个节点：校验送达状态 → 检查退单窗口 → 停在提交前边界。"""
         graph = StateGraph(ReceivedReturnState)
         graph.add_node("validate_received_order", self._validate_received_order)
         graph.add_node("check_return_window", self._check_return_window)
@@ -162,6 +172,7 @@ class ReceivedReturnGraph:
         self.compiled_graph = graph.compile()
 
     def run(self, order: dict[str, Any], *, return_reason: str | None, citations: list[Citation]) -> dict[str, Any]:
+        """运行送达后退单资格图，返回只做资格准备、不自动提交或批准的 workflow 摘要。"""
         result = self.compiled_graph.invoke(
             {
                 "order": order,
@@ -175,9 +186,11 @@ class ReceivedReturnGraph:
 
     @staticmethod
     def _nodes(state: ReceivedReturnState, node: str) -> list[str]:
+        """向 node_history 追加当前节点名，用于对外暴露图的执行轨迹。"""
         return [*state.get("node_history", []), node]
 
     def _validate_received_order(self, state: ReceivedReturnState) -> dict[str, Any]:
+        """校验订单是否已送达/签收；未送达直接判定不具备退单资格。"""
         status = order_status(state["order"]).upper()
         received = status in {"DELIVERED", "SIGNED", "COMPLETED"}
         log_runtime_event("WORKFLOW_NODE", "送达后退单工作流已校验订单状态", highlight=True, node="validate_received_order", status=status, received=received)
@@ -188,6 +201,7 @@ class ReceivedReturnGraph:
         }
 
     def _check_return_window(self, state: ReceivedReturnState) -> dict[str, Any]:
+        """检查签收是否在 7 天窗口内、餐品是否可退、退单原因是否齐全，并给出细分失败原因。"""
         order = state["order"]
         raw_signed_at = order.get("deliveredAt") or order.get("signedAt") or order.get("signed_date")
         signed_days: int | None = None
@@ -234,6 +248,7 @@ class ReceivedReturnGraph:
         }
 
     def _stop_before_submission(self, state: ReceivedReturnState) -> dict[str, Any]:
+        """终点节点：只产出资格结论与证据清单，停在提交前边界，不代用户提交退单。"""
         eligible = bool(state.get("eligible"))
         nodes = self._nodes(state, "stop_before_return_submission")
         policy_ids = [

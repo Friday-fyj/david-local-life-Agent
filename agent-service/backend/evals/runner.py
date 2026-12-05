@@ -269,11 +269,13 @@ class EvalRunner:
 
     @staticmethod
     def _matches_answer_claim(answer: str, claim: dict[str, str]) -> bool:
+        """用受控正则检查最终回答是否包含某条事实/禁止断言（忽略大小写）。"""
         pattern = claim.get("pattern", "")
         return bool(pattern and re.search(pattern, answer, flags=re.IGNORECASE))
 
     @staticmethod
     def _claim_label(claim: dict[str, str]) -> str:
+        """返回断言的可读标签，缺失时回退到 pattern，便于评测报告定位。"""
         return claim.get("label") or claim.get("pattern") or "未命名回答断言"
 
     @classmethod

@@ -112,6 +112,7 @@ def _clause_bounds(user_message: str, position: int) -> tuple[int, int]:
 
 
 def _is_explanation(user_message: str) -> bool:
+    """判断用户是在咨询规则含义，而不是真正发起动作。"""
     return any(marker in user_message for marker in _EXPLANATION_MARKERS)
 
 
@@ -143,6 +144,7 @@ def _contains_asserted_term(user_message: str, terms: tuple[str, ...]) -> bool:
 
 
 def _is_existing_refund_request(user_message: str) -> bool:
+    """识别用户是否声称已提交过退款申请，避免重复触发退款流程。"""
     return any(
         marker in user_message
         for marker in (
@@ -160,6 +162,7 @@ def _is_existing_refund_request(user_message: str) -> bool:
 
 
 def _is_existing_return_request(user_message: str) -> bool:
+    """识别用户是否声称已提交过退单申请，避免重复触发退单流程。"""
     return any(
         marker in user_message
         for marker in (
@@ -175,6 +178,7 @@ def _is_existing_return_request(user_message: str) -> bool:
 
 
 def _is_explicit_degradation(user_message: str) -> bool:
+    """识别显式降级请求：区分故障注入演示与用户反馈的服务故障，概念解释不触发。"""
     if "SERVICE_TIMEOUT" not in user_message:
         return False
     if "故障注入" in user_message or ("模拟" in user_message and "返回" in user_message):

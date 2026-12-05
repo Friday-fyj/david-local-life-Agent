@@ -44,6 +44,8 @@ PRECISION_RERANK_RECALL_TOP_K = 10
 
 @dataclass
 class KnowledgeIndex:
+    """知识索引快照：版本指纹、向量库与切块列表，构建一次后供全部请求复用。"""
+
     version: str
     vector_store: InMemoryVectorStore
     documents: list[Document]
@@ -52,6 +54,8 @@ class KnowledgeIndex:
 
 @dataclass
 class HybridRetrievalResult:
+    """一次混合检索的产物：对外引用列表 citations 与内部调试信息 debug（检索计划、双路得分等）。"""
+
     citations: list[Citation]
     debug: dict[str, Any]
 
@@ -62,12 +66,15 @@ class LocalTokenEmbeddings(Embeddings):
     dimensions = 256
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        """批量向量化文档文本，用于建索引阶段。"""
         return [self._embed(text) for text in texts]
 
     def embed_query(self, text: str) -> list[float]:
+        """向量化查询文本，用于检索阶段的相似度计算。"""
         return self._embed(text)
 
     def _embed(self, text: str) -> list[float]:
+        """按字符与相邻双字组合做哈希计数，归一化后产出 256 维确定性向量。"""
         normalized = normalize_query(text)
         tokens = [*normalized, *[normalized[index : index + 2] for index in range(max(0, len(normalized) - 1))]]
         vector = [0.0] * self.dimensions
@@ -119,6 +126,12 @@ def normalize_query(text: str) -> str:
 
 
 def build_retrieval_plan(query: str, intent: Intent) -> dict[str, Any]:
+    """生成检索计划：先把口语查询归一改写，再按意图路由到 RoutePlan 知识域。
+
+    意图映射：促销查询→promotion_and_member_policy，FAQ→faq，退款→after_sale_policy；
+    未匹配意图时不限定域，双路召回覆盖全部知识。返回包含原始/改写查询、意图、
+    知识域和路由原因的计划字典，并记录 RAG_RETRIEVAL_PLAN 运行事件。
+    """
     rewritten = normalize_query(query)
     domains = {
         "promotion_query": ["promotion_and_member_policy"],
@@ -365,12 +378,17 @@ def retrieve_knowledge(query: str, intent: Intent, *, top_k: int = 4) -> HybridR
 
 
 def reset_hybrid_index_and_cache() -> None:
+    """清空知识索引与检索缓存，供测试或知识文件变更后强制重建索引。"""
     global _KNOWLEDGE_INDEX
     _KNOWLEDGE_INDEX = None
     RAG_RETRIEVAL_CACHE.clear()
 
 
 def _domain_allowed(metadata: dict[str, Any], domains: set[str]) -> bool:
+    """判断文档是否落在检索计划限定的知识域内；未限定域时全部放行。
+
+    优先比较 metadata 的 knowledge_domain，缺失时按 scene_key 兼容映射判断。
+    """
     if not domains:
         return True
     knowledge_domain = str(metadata.get("knowledge_domain") or "")
@@ -421,6 +439,7 @@ def _precision_rerank_scores(query: str, documents: list[str]) -> list[float] | 
 
 
 def _keyword_score(query: str, text: str) -> float:
+    """对查询与候选文本做关键词打分：业务词、中文双字词与字母数字词的命中率，命中再加 0.15 加成，封顶 1.0。"""
     normalized_text = normalize_query(text)
     business_terms = {
         term

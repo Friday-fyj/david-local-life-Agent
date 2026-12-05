@@ -37,6 +37,7 @@ _EMAIL = re.compile(r"\b[A-Za-z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(?:\.[A-Za
 
 
 def _redact_text(value: str) -> str:
+    """按内置正则掩码文本中的 Bearer 凭据、API Key、手机号、地址与邮箱等敏感内容。"""
     value = _BEARER.sub("Bearer ***", value)
     value = _KEY.sub("sk-***", value)
     value = _CREDENTIAL.sub(r"\1***", value)
@@ -90,11 +91,14 @@ def sanitize(value: Any) -> Any:
 
 
 class RuntimeLogFilter(logging.Filter):
+    """为每条日志补齐服务名、事件码与会话 ID 字段，并对消息与参数先脱敏再输出。"""
+
     def __init__(self, service_name: str) -> None:
         super().__init__()
         self.service_name = service_name
 
     def filter(self, record: logging.LogRecord) -> bool:
+        """就地填充 record 的运行时字段并脱敏消息与参数，始终放行日志。"""
         record.service_name = getattr(record, "service_name", _LOG_CONTEXT.get()[0] if _LOG_CONTEXT.get()[0] != "-" else self.service_name)
         record.event_code = getattr(record, "event_code", "GENERAL")
         record.session_id = getattr(record, "session_id", _LOG_CONTEXT.get()[1])
@@ -107,6 +111,7 @@ class RuntimeLogFilter(logging.Filter):
 
 
 def _load_logging_env(backend_dir: Path) -> None:
+    """从 .env 读取 AGENT_LOG_LEVEL 与 AGENT_ACCESS_LOG，且不覆盖已存在的环境变量。"""
     path = Path(os.getenv("AGENT_ENV_FILE", str(backend_dir.parents[1] / ".env"))).expanduser()
     if not path.exists():
         return
@@ -120,6 +125,7 @@ def _load_logging_env(backend_dir: Path) -> None:
 
 
 def _service_name(backend_dir: Path) -> str:
+    """从 agent_capabilities.json 解析服务标识，解析失败时回退为上级目录名。"""
     try:
         data = json.loads((backend_dir / "agent_capabilities.json").read_text(encoding="utf-8"))
         return str(data["profile"]["id"]) if "profile" in data else data.get("agent", {}).get("version", "-")
@@ -168,16 +174,19 @@ def configure_runtime_logging(backend_dir: str | Path) -> None:
                 extra={"event_code": "LOGGING_READY"})
 
 def runtime_access_log_enabled() -> bool:
+    """返回访问日志（uvicorn.access）是否已按配置开启。"""
     return _ACCESS_LOG_ENABLED
 
 
 def _dump(value: Any) -> dict[str, Any]:
+    """把 Pydantic 模型或 Mapping 统一转成普通 dict，其余类型返回空 dict。"""
     if hasattr(value, "model_dump"):
         value = value.model_dump(mode="json")
     return dict(value) if isinstance(value, Mapping) else {}
 
 
 def _first(payload: Mapping[str, Any], *paths: str, default: Any = None) -> Any:
+    """按点分路径依次取第一个非空值，全部为空时返回 default。"""
     for path in paths:
         current: Any = payload
         for part in path.split("."):
@@ -188,6 +197,7 @@ def _first(payload: Mapping[str, Any], *paths: str, default: Any = None) -> Any:
 
 
 def _tools(payload: Mapping[str, Any]) -> list[str]:
+    """从结果数据中按顺序去重提取本轮调用的工具名列表。"""
     names: list[str] = []
     for item in payload.get("tool_calls") or []:
         if isinstance(item, Mapping):
@@ -198,6 +208,7 @@ def _tools(payload: Mapping[str, Any]) -> list[str]:
 
 
 def _summary(result: Any, model_called: bool = False) -> str:
+    """把一次请求的结果压成"意图 → RAG → Tool → Workflow → Model"中文链路摘要。"""
     data = _dump(result)
     citations = data.get("citations") or _first(data, "session_state.rag.citations", default=[])
     explicit_count = _first(data, "session_state.rag.citation_count")
@@ -221,11 +232,17 @@ def _summary(result: Any, model_called: bool = False) -> str:
 
 
 def _request(args: tuple[Any, ...], kwargs: dict[str, Any]) -> Any | None:
+    """从位置与关键字参数中找出第一个携带 session_id 的请求对象。"""
     return next((item for item in (*args, *kwargs.values())
                  if hasattr(item, "session_id")), None)
 
 
 def _begin(args: tuple[Any, ...], kwargs: dict[str, Any], service_name: str, operation: str) -> tuple[Token[tuple[str, str]], Token[bool], Token[int], float]:
+    """设置日志上下文与调用前计数，打印请求开始事件与请求结构（DEBUG）。
+
+    返回 (日志上下文 token, 模型调用标记 token, 高亮计数 token, 起始计时)，
+    供结束时恢复上下文并统计耗时。
+    """
     request = _request(args, kwargs)
     token = _LOG_CONTEXT.set((service_name, str(getattr(request, "session_id", "-"))))
     model_token = _MODEL_CALLED.set(False)
@@ -245,6 +262,7 @@ def _begin(args: tuple[Any, ...], kwargs: dict[str, Any], service_name: str, ope
 
 
 def _finish(result: Any, started: float, service_name: str, operation: str) -> None:
+    """打印操作耗时与中文链路摘要；检测到降级或兜底原因时追加 WARNING 告警。"""
     logger = logging.getLogger(LOGGER_NAME)
     data = _dump(result)
     if operation == "chat":
@@ -266,6 +284,7 @@ def _finish(result: Any, started: float, service_name: str, operation: str) -> N
         logger.warning("本轮已降级或兜底，原因=%s", fallback or degradation,
                        extra={"event_code": event_code})
 def _fail(exc: Exception, operation: str) -> None:
+    """记录操作失败日志；DEBUG 级别开启时附带完整异常堆栈。"""
     logger = logging.getLogger(LOGGER_NAME)
     event_code = "CHAT_REQUEST_FAILED" if operation == "chat" else f"{operation.upper()}_FAILED"
     logger.error("%s操作失败，异常类型=%s，原因=%s", operation, type(exc).__name__, str(exc),
@@ -280,6 +299,7 @@ def observe_operation(operation: str) -> Callable[[Callable[..., Any]], Callable
 
 
 def _decorate_operation(func: Callable[..., Any], operation: str) -> Callable[..., Any]:
+    """装饰器实现：兼容同步与异步函数，统一接入开始/结束/失败日志并恢复日志上下文。"""
     service_name = _CURRENT_SERVICE_ID
     if inspect.iscoroutinefunction(func):
         @wraps(func)
@@ -342,29 +362,34 @@ def log_runtime_event(event_code: str, summary: str, *, highlight: bool = False,
 
 
 def log_model_input(*, model: str, messages: Any, prompt_source: str) -> None:
+    """标记本轮已调用模型，并在 DEBUG 记录脱敏后的完整模型输入。"""
     _MODEL_CALLED.set(True)
     logging.getLogger(LOGGER_NAME).debug("模型=%s，Prompt来源=%s，完整输入=%s", model, prompt_source,
                                          sanitize(messages), extra={"event_code": "MODEL_INPUT"})
 
 
 def log_model_output(*, model: str, content: Any) -> Any:
+    """在 DEBUG 记录脱敏后的模型输出，并原样返回 content 供链路继续使用。"""
     logging.getLogger(LOGGER_NAME).debug("模型=%s，完整输出=%s", model, sanitize(content),
                                          extra={"event_code": "MODEL_OUTPUT"})
     return content
 
 
 def log_embedding_summary(*, model: str, input_count: int, dimensions: int) -> None:
+    """在 DEBUG 记录 Embedding 调用摘要：模型、输入数与向量维度。"""
     logging.getLogger(LOGGER_NAME).debug("Embedding模型=%s，输入数=%d，向量维度=%d", model, input_count,
                                          dimensions, extra={"event_code": "EMBEDDING_SUMMARY"})
 
 
 def log_rerank_summary(*, model: str, scores: Sequence[float]) -> None:
+    """在 DEBUG 记录 Reranker 调用摘要：模型、候选数与保留 4 位小数的得分。"""
     logging.getLogger(LOGGER_NAME).debug("Reranker模型=%s，候选数=%d，得分=%s", model, len(scores),
                                          [round(float(x), 4) for x in scores],
                                          extra={"event_code": "RERANK_SUMMARY"})
 
 
 def log_tool_started(tool_name: str, arguments: Any) -> None:
+    """记录工具开始事件（INFO 高亮）与脱敏参数结构（DEBUG）。"""
     visible = dict(arguments) if isinstance(arguments, Mapping) else {"input": arguments}
     log_runtime_event("TOOL_STARTED", "受控工具开始执行", highlight=True,
                      tool_name=tool_name, argument_keys=sorted(visible))
@@ -372,6 +397,7 @@ def log_tool_started(tool_name: str, arguments: Any) -> None:
 
 
 def log_tool_finished(tool_name: str, result: Any) -> None:
+    """从工具结果中提取 Observation 状态，记录结束事件与脱敏输出结构。"""
     candidates = result if isinstance(result, tuple) else (result,)
     observation = next((item for item in reversed(candidates) if hasattr(item, "status")), None)
     log_runtime_event(
@@ -385,6 +411,7 @@ def log_tool_finished(tool_name: str, result: Any) -> None:
 
 
 def log_tool_failed(tool_name: str, exc: Exception) -> None:
+    """以 ERROR 级别记录工具执行失败的异常类型与原因。"""
     logging.getLogger(LOGGER_NAME).error(
         "工具执行失败，tool_name=%s，异常类型=%s，原因=%s",
         tool_name,
@@ -418,6 +445,7 @@ def observe_tool_execution(func: Callable[..., Any]) -> Callable[..., Any]:
 
 
 def observe_evaluation(func: Callable[..., Any]) -> Callable[..., Any]:
+    """装饰评测入口：统计通过数并打印总数/通过/耗时的 EVAL_SUMMARY 日志。"""
     @wraps(func)
     def wrapper(*args: Any, **kwargs: Any) -> Any:
         started = time.perf_counter()

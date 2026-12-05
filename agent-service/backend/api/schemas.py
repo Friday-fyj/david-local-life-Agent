@@ -42,11 +42,15 @@ TRACE_SCHEMA_VERSION = "trace_event_v1"
 
 
 class HistoryMessage(BaseModel):
+    """会话历史消息，仅区分 user/assistant 两种角色。"""
+
     role: Literal["user", "assistant"]
     content: str
 
 
 class ToolCandidate(BaseModel):
+    """路由模型给出的单个工具候选，含风险等级与推荐理由。"""
+
     name: str
     domain: str
     risk_level: RiskLevel
@@ -81,6 +85,7 @@ class RoutePlanCandidate(BaseModel):
     @field_validator("required_tools", "knowledge_domains")
     @classmethod
     def validate_unique_non_empty_names(cls, values: list[str]) -> list[str]:
+        """校验工具/知识域列表元素非空且不重复，拦截 LLM 输出的脏候选。"""
         if any(not value.strip() for value in values):
             raise ValueError("名称不能为空")
         # `if len(values) != len(set(values))` — 利用`set` 自动去重的特性：如果去重后的长度和原列表长度不一致，
@@ -93,6 +98,7 @@ class RoutePlanCandidate(BaseModel):
 # 能访问`self` 上的所有字段，所以适合做跨字段检查。
     @model_validator(mode="after")
     def validate_cross_field_contract(self) -> "RoutePlanCandidate":
+        """跨字段契约校验：列表与开关一致，workflow 候选必须高危且使用 workflow_first。"""
         if self.required_tools and not self.needs_business_tools:
             raise ValueError("required_tools 非空时 needs_business_tools 必须为 true")
         if self.knowledge_domains and not self.needs_rag:
@@ -123,6 +129,8 @@ class RoutePlan(BaseModel):
 
 
 class ClarificationCandidate(BaseModel):
+    """结构化追问里的单个候选项，供前端渲染快捷选项。"""
+
     value: str
     label: str
     hint: str
@@ -137,6 +145,8 @@ class ClarificationRequest(BaseModel):
 
 
 class ChatRequest(BaseModel):
+    """/chat 请求体：会话与运行时用户身份由调用方确认，Agent 不自行推断。"""
+
     session_id: str = Field(..., description="当前对话会话 ID")
     runtime_user_id: str = Field(..., description="当前登录用户 ID，由调用方确认")
     runtime_nickname: str | None = Field(default=None, description="当前用户昵称")
@@ -150,6 +160,8 @@ class ChatRequest(BaseModel):
 
 
 class Citation(BaseModel):
+    """单条知识引用，携带来源、片段、得分与可选政策元数据。"""
+
     source: str
     title: str
     snippet: str
@@ -159,6 +171,8 @@ class Citation(BaseModel):
 
 
 class ToolCallTrace(BaseModel):
+    """单次工具调用的公开轨迹：参数摘要、状态、追问与候选信息。"""
+
     tool_name: str
     arguments: dict[str, Any]
     output_summary: str
@@ -174,6 +188,8 @@ class ToolCallTrace(BaseModel):
 
 
 class TraceEvent(BaseModel):
+    """公开 Trace 事件结构：只暴露业务结论与摘要，不包含模型推理原文。"""
+
     event_type: str
     timestamp: datetime
     agent_mode: str | None = None
@@ -192,6 +208,8 @@ class TraceEvent(BaseModel):
 
 
 class ChatResponse(BaseModel):
+    """/chat 响应体：回答、引用、工具轨迹与公开会话状态。"""
+
     session_id: str
     answer: str
     citations: list[Citation]
@@ -203,10 +221,14 @@ class ChatResponse(BaseModel):
 
 
 class EvalRunRequest(BaseModel):
+    """评测请求体：case_id 为空时运行全部用例。"""
+
     case_id: str | None = None
 
 
 class EvalCaseResult(BaseModel):
+    """单个评测 case 结果：正向缺失项与禁止性命中项两类失败明细。"""
+
     case_id: str
     passed: bool
     user_message: str
@@ -227,6 +249,8 @@ class EvalCaseResult(BaseModel):
 
 
 class EvalRunResponse(BaseModel):
+    """一次评测运行的整体汇总与逐 case 明细。"""
+
     total: int
     passed: int
     failed: int
@@ -235,6 +259,8 @@ class EvalRunResponse(BaseModel):
 
 
 class ChatResumeRequest(BaseModel):
+    """/chat/resume 请求体：必须携带暂停时返回的恢复令牌与审批人身份。"""
+
     session_id: str = Field(..., description="要恢复的会话 ID")
     workflow_id: str = Field(..., description="待恢复 workflow ID")
     resume_token: str = Field(..., description="暂停时返回的恢复令牌")
@@ -245,6 +271,8 @@ class ChatResumeRequest(BaseModel):
 
 
 class ChatResumeResponse(BaseModel):
+    """/chat/resume 响应体：恢复结果、业务事实复核结论与会话状态。"""
+
     session_id: str
     workflow_id: str
     status: Literal["completed", "paused", "rejected", "blocked"]
